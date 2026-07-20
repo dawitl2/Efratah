@@ -53,7 +53,7 @@ em { color: var(--gold); font-weight: 400; }
 
 /* Home hero */
 .hero { position: relative; min-height: max(760px, 100vh); overflow: hidden; background: var(--ivory); }
-.hero-background { position: absolute; inset: 108px 0 0; background: linear-gradient(90deg, rgba(246,241,233,.96) 0%, rgba(246,241,233,.55) 28%, rgba(246,241,233,.08) 54%, rgba(246,241,233,.45) 100%), linear-gradient(180deg, var(--ivory) 0%, transparent 12%, transparent 78%, var(--ivory) 100%), url('/images/hero-background.webp') center / cover no-repeat; opacity: .72; filter: saturate(.75); }
+.hero-background { position: absolute; inset: 108px 0 0; background: linear-gradient(90deg, rgba(246,241,233,.96) 0%, rgba(246,241,233,.55) 28%, rgba(246,241,233,.08) 54%, rgba(246,241,233,.45) 100%), linear-gradient(180deg, var(--ivory) 0%, transparent 12%, transparent 78%, var(--ivory) 100%), var(--cms-hero-background, url('/images/hero-background.webp')) center / cover no-repeat; opacity: .72; filter: saturate(.75); }
 .hero-background::before, .hero-background::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
 .hero-background::before { background: radial-gradient(ellipse at center, transparent 30%, rgba(246,241,233,.7) 88%); }
 .hero-background::after { background: linear-gradient(90deg, var(--ivory), transparent 17%, transparent 85%, var(--ivory)); mix-blend-mode: screen; }
@@ -264,7 +264,7 @@ em { color: var(--gold); font-weight: 400; }
   .wordmark { font-size: 1.55rem; letter-spacing: .28em; }
   .section-pad { padding: 5rem 5vw; }
   .hero { min-height: 1480px; }
-  .hero-background { inset: 86px 0 0; background: linear-gradient(180deg, rgba(246,241,233,.2) 0%, rgba(246,241,233,.35) 38%, var(--ivory) 69%), linear-gradient(90deg, var(--ivory), transparent 25%, transparent 75%, var(--ivory)), url('/images/hero-background.webp') 62% top / auto 810px no-repeat; opacity: .78; }
+  .hero-background { inset: 86px 0 0; background: linear-gradient(180deg, rgba(246,241,233,.2) 0%, rgba(246,241,233,.35) 38%, var(--ivory) 69%), linear-gradient(90deg, var(--ivory), transparent 25%, transparent 75%, var(--ivory)), var(--cms-hero-background, url('/images/hero-background.webp')) 62% top / auto 810px no-repeat; opacity: .78; }
   .hero-rings { width: 88vw; left: 6vw; top: 9%; }
   .hero-person { width: 104vw; max-width: 515px; height: auto; left: 50%; transform: translateX(-50%); bottom: auto; top: 7%; }
   .hero-copy { left: 7vw; top: 51.5%; width: 72vw; }
@@ -364,7 +364,7 @@ em { color: var(--gold); font-weight: 400; }
 .mobile-socials { display: flex; gap: 1.2rem; margin-top: 2rem; color: #d3a46b; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
 
 .hero { min-height: max(760px, 100vh); }
-.hero-background { inset: 92px 0 0; background: linear-gradient(90deg, rgba(246,241,233,.98) 0%, rgba(246,241,233,.66) 25%, rgba(246,241,233,.08) 52%, rgba(246,241,233,.55) 100%), linear-gradient(180deg, var(--ivory) 0%, transparent 14%, transparent 78%, var(--ivory) 100%), url('/images/hero-background.webp') center / cover no-repeat; opacity: .7; }
+.hero-background { inset: 92px 0 0; background: linear-gradient(90deg, rgba(246,241,233,.98) 0%, rgba(246,241,233,.66) 25%, rgba(246,241,233,.08) 52%, rgba(246,241,233,.55) 100%), linear-gradient(180deg, var(--ivory) 0%, transparent 14%, transparent 78%, var(--ivory) 100%), var(--cms-hero-background, url('/images/hero-background.webp')) center / cover no-repeat; opacity: .7; }
 .hero-ground { position: absolute; z-index: 2; inset: auto 0 0; height: 18%; background: linear-gradient(180deg, rgba(246,241,233,0), rgba(246,241,233,.96) 65%); }
 .hero-rings { width: min(48vw, 760px); left: 36%; top: 12%; }
 .hero-person-shadow { position: absolute; z-index: 2; left: 41%; bottom: 1%; width: 33vw; height: 18%; border-radius: 50%; background: radial-gradient(ellipse, rgba(75,49,34,.19), rgba(75,49,34,0) 70%); filter: blur(10px); opacity: .55; }
@@ -493,7 +493,7 @@ em { color: var(--gold); font-weight: 400; }
   .header-socials a { border: 0; width: 25px; font-size: .62rem; }
   .inner-page { padding-top: 82px; }
   .hero { min-height: max(780px, 100svh); }
-  .hero-background { inset: 72px 0 0; background: linear-gradient(180deg, rgba(246,241,233,.12) 0%, rgba(246,241,233,.22) 43%, var(--ivory) 75%), linear-gradient(90deg, var(--ivory), transparent 24%, transparent 78%, var(--ivory)), url('/images/hero-background.webp') 62% top / auto 100% no-repeat; opacity: .78; }
+  .hero-background { inset: 72px 0 0; background: linear-gradient(180deg, rgba(246,241,233,.12) 0%, rgba(246,241,233,.22) 43%, var(--ivory) 75%), linear-gradient(90deg, var(--ivory), transparent 24%, transparent 78%, var(--ivory)), var(--cms-hero-background, url('/images/hero-background.webp')) 62% top / auto 100% no-repeat; opacity: .78; }
   .hero-ground { z-index: 2; top: 39%; bottom: 0; height: auto; background: linear-gradient(180deg, rgba(246,241,233,0), rgba(246,241,233,.9) 14%, var(--ivory) 36%); }
   .hero-rings { width: 67vw; left: 16.5vw; top: 9.5%; }
   .hero-person-shadow { z-index: 2; left: 28%; bottom: auto; top: 48%; width: 44%; height: 10%; }
@@ -671,7 +671,7 @@ em { color: var(--gold); font-weight: 400; }
     background:
       linear-gradient(90deg, rgba(246,241,233,.88) 0%, rgba(246,241,233,.4) 28%, rgba(246,241,233,.03) 55%, rgba(246,241,233,.28) 100%),
       linear-gradient(180deg, var(--ivory) 0%, transparent 13%, transparent 82%, var(--ivory) 100%),
-      url('/images/hero-background.webp') center / cover no-repeat;
+      var(--cms-hero-background, url('/images/hero-background.webp')) center / cover no-repeat;
     opacity: .88;
     filter: saturate(.88) contrast(.96);
   }
@@ -688,7 +688,7 @@ em { color: var(--gold); font-weight: 400; }
   .menu-button span { margin: 5px 0; }
 
   .hero { height: 100svh; min-height: 568px; max-height: none; background: #f8f3eb; }
-  .hero-background { z-index: 1; inset: 0; background: url('/images/hero-background.webp') 62% top / auto 50%; opacity: .51; filter: saturate(.68) contrast(.9); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 36%, rgba(0,0,0,.55) 48%, rgba(0,0,0,.12) 62%, transparent 74%); mask-image: linear-gradient(to bottom, #000 0%, #000 36%, rgba(0,0,0,.55) 48%, rgba(0,0,0,.12) 62%, transparent 74%); }
+  .hero-background { z-index: 1; inset: 0; background: var(--cms-hero-background, url('/images/hero-background.webp')) 62% top / auto 50%; opacity: .51; filter: saturate(.68) contrast(.9); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 36%, rgba(0,0,0,.55) 48%, rgba(0,0,0,.12) 62%, transparent 74%); mask-image: linear-gradient(to bottom, #000 0%, #000 36%, rgba(0,0,0,.55) 48%, rgba(0,0,0,.12) 62%, transparent 74%); }
   .hero-background::before, .hero-background::after { display: none; }
   .hero-ground { display: none; }
   .hero-rings { z-index: 2; width: 78vw; left: 20.5%; top: 8.5%; border-color: rgba(157,106,42,.2); }

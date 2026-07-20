@@ -7,11 +7,27 @@ import type { JourneyImage } from "@/data/site-content";
 
 export function Gallery({ images, place }: { images: JourneyImage[]; place: string }) {
   const [active, setActive] = useState<number | null>(null);
+  const [displayImages, setDisplayImages] = useState(images);
   const touchStart = useRef<number | null>(null);
 
   const close = useCallback(() => { setActive(null); }, []);
   const move = useCallback((direction: number) => {
-    setActive((current) => current === null ? null : (current + direction + images.length) % images.length);
+    setActive((current) => current === null ? null : (current + direction + displayImages.length) % displayImages.length);
+  }, [displayImages.length]);
+
+  useEffect(() => {
+    const path = window.location.pathname.replace(/\/+$/, "");
+    const slug = path.split("/").filter(Boolean).pop();
+    const apiUrl = window.location.hostname === "localhost" && window.location.port === "3000"
+      ? "http://localhost:8080/api/content.php"
+      : "/api/content.php";
+    fetch(apiUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("CMS unavailable")))
+      .then((content) => {
+        const chapter = Array.isArray(content.journeys) ? content.journeys.find((item: { slug?: string }) => item.slug === slug) : null;
+        if (chapter && Array.isArray(chapter.images) && chapter.images.length === images.length) setDisplayImages(chapter.images);
+      })
+      .catch(() => undefined);
   }, [images.length]);
 
   useEffect(() => {
@@ -32,9 +48,9 @@ export function Gallery({ images, place }: { images: JourneyImage[]; place: stri
 
   return (
     <>
-      <section className={`gallery-mosaic count-${images.length}`} aria-label={`${place} image gallery`}>
-        {images.map((item, index) => (
-          <button className={`mosaic-item item-${index + 1}`} key={item.src} type="button" onClick={() => setActive(index)} aria-label={`Open image ${index + 1} of ${images.length}`}>
+      <section className={`gallery-mosaic count-${displayImages.length}`} aria-label={`${place} image gallery`}>
+        {displayImages.map((item, index) => (
+          <button className={`mosaic-item item-${index + 1}`} key={`${index}-${item.src}`} type="button" onClick={() => setActive(index)} aria-label={`Open image ${index + 1} of ${displayImages.length}`}>
             <Image src={item.src} alt={item.alt} fill sizes="(max-width: 800px) 100vw, 65vw" priority={index === 0} />
             <span>{String(index + 1).padStart(2, "0")}</span>
             <i aria-hidden="true">View</i>
@@ -42,7 +58,7 @@ export function Gallery({ images, place }: { images: JourneyImage[]; place: stri
         ))}
       </section>
       {active !== null && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${place} image ${active + 1} of ${images.length}`} onClick={close}>
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${place} image ${active + 1} of ${displayImages.length}`} onClick={close}>
           <button className="lightbox-close" type="button" onClick={close} aria-label="Close gallery"><FaXmark /></button>
           <button className="lightbox-arrow previous" type="button" onClick={(event) => { event.stopPropagation(); move(-1); }} aria-label="Previous image"><FaChevronLeft /></button>
           <div className="lightbox-stage" onClick={(event) => event.stopPropagation()} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => {
@@ -51,11 +67,11 @@ export function Gallery({ images, place }: { images: JourneyImage[]; place: stri
             if (Math.abs(distance) > 45) move(distance > 0 ? -1 : 1);
             touchStart.current = null;
           }}>
-            <Image src={images[active].src} alt={images[active].alt} fill sizes="100vw" priority />
-            <div className="lightbox-caption"><span>{String(active + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span><p>{images[active].alt}</p></div>
+            <Image src={displayImages[active].src} alt={displayImages[active].alt} fill sizes="100vw" priority />
+            <div className="lightbox-caption"><span>{String(active + 1).padStart(2, "0")} / {String(displayImages.length).padStart(2, "0")}</span><p>{displayImages[active].alt}</p></div>
           </div>
           <button className="lightbox-arrow next" type="button" onClick={(event) => { event.stopPropagation(); move(1); }} aria-label="Next image"><FaChevronRight /></button>
-          <div className="lightbox-dots" aria-hidden="true">{images.map((item, index) => <span className={index === active ? "active" : ""} key={item.src} />)}</div>
+          <div className="lightbox-dots" aria-hidden="true">{displayImages.map((item, index) => <span className={index === active ? "active" : ""} key={`${index}-${item.src}`} />)}</div>
         </div>
       )}
     </>

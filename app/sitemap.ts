@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { journeyChapters } from "@/data/site-content";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://efratah.et";
   const routes = ["", "/story", "/journey", "/collaborate"];

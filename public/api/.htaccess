@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(?!content\.php$).+\.php$">
+    Require all denied
+</FilesMatch>

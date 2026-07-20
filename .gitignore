@@ -40,3 +40,9 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# local CMS secrets and uploaded media
+/private/efratah-config.php
+/public/_cms/config.php
+/public/uploads/*
+!/public/uploads/.htaccess
