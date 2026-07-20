@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { TbRosette } from "react-icons/tb";
 import { ChapterLink } from "@/components/ChapterLink";
 import { journeyChapters, siteContent } from "@/data/site-content";
 
@@ -11,15 +12,25 @@ export default function Home() {
         <div className="hero-ground" aria-hidden="true" />
         <div className="hero-rings" aria-hidden="true" />
         <div className="hero-person-shadow" aria-hidden="true" />
+        <div className="hero-mobile-decor hero-flower" aria-hidden="true"><TbRosette /></div>
+        <div className="hero-mobile-decor hero-wave hero-wave-shoulder" aria-hidden="true"><span /><span /><span /><span /></div>
+        <div className="hero-mobile-decor hero-diamonds" aria-hidden="true"><span /><span /><span /><span /></div>
+        <div className="hero-mobile-decor hero-wave hero-wave-strip" aria-hidden="true"><span /><span /><span /><span /></div>
         <div className="hero-copy">
           <p className="symbol" aria-hidden="true">✦</p>
-          <h1>Ethiopia,<br /><em>through my eyes.</em></h1>
+          <h1><span className="hero-line-one">Ethiopia,</span><br /><em><span className="hero-line-two">through</span>{" "}<span className="hero-line-three">my eyes.</span></em></h1>
           <span className="short-rule" />
-          <p>{siteContent.brand.supporting}</p>
+          <p className="desktop-support">{siteContent.brand.supporting}</p>
+          <p className="mobile-support"><span>Culture, places and</span><span>people—told through</span><span>Efratah’s journey.</span></p>
           <div className="hero-actions"><Link className="button gold" href="/journey">Explore My World <span>→</span></Link><Link className="button outline" href="/collaborate">Work With Efratah <span>→</span></Link></div>
         </div>
         <Image className="hero-person" src="/images/hero-main.webp" alt="Efratah standing confidently in a striped Ethiopian-inspired dress" width={941} height={1672} priority />
         <div className="hero-postcard" aria-label="Journey glimpses">{[["01", "Discover", "/images/wenchi-1.webp", "Wenchi Crater Lake"],["02", "Heritage", "/images/entoto-1.webp", "Entoto Maryam Church"],["03", "Breathe", "/images/arba-minch-1.webp", "Green landscape near Arba Minch"]].map(([number, label, src, alt]) => <figure key={number}><Image src={src} alt={alt} width={260} height={160} /><figcaption><span>{number}</span>{label}</figcaption></figure>)}</div>
+        <div className="hero-mobile-strip" aria-label="Ethiopian visual details">
+          <Image src="/images/entoto-1.webp" alt="Entoto Maryam landmark" width={180} height={240} />
+          <Image src="/images/graduation.webp" alt="Efratah in an architectural setting" width={180} height={260} />
+          <Image src="/images/arba-minch-1.webp" alt="Cultural table details in Arba Minch" width={180} height={260} />
+        </div>
         <ChapterLink />
       </section>
 

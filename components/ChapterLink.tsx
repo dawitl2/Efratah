@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { MouseEvent, useState } from "react";
+import { TbRosette } from "react-icons/tb";
 
 export function ChapterLink() {
   const [cursor, setCursor] = useState({ x: 0, y: 0, visible: false });
@@ -11,8 +12,8 @@ export function ChapterLink() {
   }
   return (
     <Link className="hero-chapter" href="/story#face-of-ethiopia" onMouseMove={follow} onMouseEnter={follow} onMouseLeave={() => setCursor((value) => ({ ...value, visible: false }))}>
-      <span className="rosette" aria-hidden="true">✣</span>
-      <span><small>Current chapter · Top 100</small><b>Face of Ethiopia</b><em>Aiming higher, one story at a time.</em></span>
+      <span className="rosette" aria-hidden="true"><span className="rosette-desktop">✣</span><TbRosette className="rosette-mobile" /></span>
+      <span><small><span>Current chapter</span><strong> · Top 100</strong></small><b>Face of Ethiopia</b><em>Aiming higher, one story at a time.</em></span>
       <i className={cursor.visible ? "visible" : ""} style={{ left: cursor.x, top: cursor.y }}>Read more ↗</i>
     </Link>
   );

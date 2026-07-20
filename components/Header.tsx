@@ -22,10 +22,10 @@ export function Header() {
         })}
       </nav>
       <nav className="header-socials" aria-label="Social links">
-        <a href={siteContent.contact.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><FaInstagram /></a>
-        <a href={siteContent.contact.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok"><FaTiktok /></a>
-        <a href={whatsappGreeting} target="_blank" rel="noreferrer" aria-label="WhatsApp"><FaWhatsapp /></a>
-        <Link href="/collaborate#inquiry" aria-label="Send an inquiry"><FaEnvelope /></Link>
+        <a className="instagram-link" href={siteContent.contact.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><FaInstagram /></a>
+        <a className="tiktok-link" href={siteContent.contact.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok"><FaTiktok /></a>
+        <a className="whatsapp-link" href={whatsappGreeting} target="_blank" rel="noreferrer" aria-label="WhatsApp"><FaWhatsapp /></a>
+        <Link className="inquiry-link" href="/collaborate#inquiry" aria-label="Send an inquiry"><FaEnvelope /></Link>
       </nav>
       <button className="menu-button" type="button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen((value) => !value)}>
         <span /><span /><span />
