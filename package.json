@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "release:plesk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-plesk-release.ps1",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

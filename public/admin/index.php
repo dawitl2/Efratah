@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/_cms/bootstrap.php';
+require_once dirname(__DIR__) . '/api/lib/bootstrap.php';
 
 cms_security_headers(true);
 cms_start_session();
@@ -13,7 +13,7 @@ unset($_SESSION['notice']);
 try {
     $pdo = cms_db();
     if (cms_admin_count($pdo) === 0) {
-        header('Location: /admin/setup.php');
+        header('Location: /admin/setup/');
         exit;
     }
 
@@ -26,7 +26,7 @@ try {
                 http_response_code(429);
                 throw new RuntimeException('Too many unsuccessful attempts. Wait 15 minutes and try again.');
             }
-            $statement = $pdo->prepare('SELECT id, username, password_hash FROM cms_admins WHERE username = ? LIMIT 1');
+            $statement = $pdo->prepare('SELECT id, username, password_hash, must_change_password FROM cms_admins WHERE username = ? LIMIT 1');
             $statement->execute([$username]);
             $record = $statement->fetch();
             $valid = is_array($record) && password_verify($password, (string)$record['password_hash']);
@@ -36,11 +36,15 @@ try {
                 throw new RuntimeException('The username or password is incorrect.');
             }
             session_regenerate_id(true);
-            $_SESSION['admin'] = ['id' => (int)$record['id'], 'username' => (string)$record['username']];
+            $_SESSION['admin'] = [
+                'id' => (int)$record['id'],
+                'username' => (string)$record['username'],
+                'must_change_password' => (bool)$record['must_change_password'],
+            ];
             $_SESSION['last_activity'] = time();
             $_SESSION['csrf'] = bin2hex(random_bytes(32));
             cms_audit($pdo, (int)$record['id'], 'login');
-            header('Location: /admin/');
+            header('Location: ' . (!empty($record['must_change_password']) ? '/admin/password.php?required=1' : '/admin/'));
             exit;
         }
     } else {

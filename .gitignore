@@ -42,7 +42,6 @@ next-env.d.ts
 /work/
 
 # local CMS secrets and uploaded media
-/private/efratah-config.php
-/public/_cms/config.php
+/public/api/config.php
 /public/uploads/*
 !/public/uploads/.htaccess

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/_cms/bootstrap.php';
+require_once __DIR__ . '/lib/bootstrap.php';
 
 cms_security_headers(false);
 header('Content-Type: application/json; charset=utf-8');

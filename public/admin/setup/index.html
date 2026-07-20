@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Secure setup · EFRATAH CMS</title>
+  <link rel="stylesheet" href="/admin/assets/admin.css">
+  <script src="/admin/assets/setup.js" defer></script>
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <p class="eyebrow">EFRATAH CMS</p>
+    <h1 id="setup-title">Create the first administrator.</h1>
+    <p id="setup-intro">Connect the website database and create the temporary administrator.</p>
+    <div id="setup-message" class="alert" role="status" hidden></div>
+    <form id="setup-form" autocomplete="off">
+      <label>Installation token<input type="password" name="installToken" required autocomplete="off"></label>
+      <p class="security-note">Setup creates username <code>admin</code> with temporary password <code>admin123</code>. The first login must replace it.</p>
+      <button class="primary-button" type="submit">Install and lock setup</button>
+    </form>
+    <a id="dashboard-link" class="primary-button" href="/admin/" hidden>Continue to sign in</a>
+  </main>
+</body>
+</html>

@@ -10,34 +10,41 @@ function cms_config(): array
         return $config;
     }
 
-    $candidates = [];
-    $environmentPath = getenv('EFRATAH_CONFIG');
-    if (is_string($environmentPath) && $environmentPath !== '') {
-        $candidates[] = $environmentPath;
+    $path = dirname(__DIR__) . '/config.php';
+    if (!is_file($path)) {
+        throw new RuntimeException('The application is not configured yet. Copy api/config.example.php to api/config.php.');
     }
-    $candidates[] = dirname(__DIR__, 2) . '/private/efratah-config.php';
-    $candidates[] = __DIR__ . '/config.php';
 
-    foreach ($candidates as $path) {
-        if (is_file($path)) {
-            $loaded = require $path;
-            if (!is_array($loaded)) {
-                throw new RuntimeException('CMS configuration must return an array.');
-            }
-            $config = $loaded;
-            break;
+    $loaded = require $path;
+    if (!is_array($loaded)) {
+        throw new RuntimeException('api/config.php must return a configuration array.');
+    }
+
+    foreach (['app_url', 'app_secret', 'install_token', 'database'] as $required) {
+        if (!array_key_exists($required, $loaded)) {
+            throw new RuntimeException('Configuration value is missing: ' . $required);
         }
     }
-
-    if (!is_array($config)) {
-        throw new RuntimeException('CMS configuration is missing. See README.md.');
+    if (!is_array($loaded['database'])) {
+        throw new RuntimeException('The database configuration must be an array.');
     }
-
-    foreach (['db_host', 'db_name', 'db_user', 'db_password', 'setup_token'] as $required) {
-        if (!isset($config[$required]) || !is_string($config[$required]) || trim($config[$required]) === '') {
-            throw new RuntimeException('CMS configuration value is missing: ' . $required);
+    foreach (['host', 'name', 'user', 'password'] as $required) {
+        $value = $loaded['database'][$required] ?? '';
+        if (!is_string($value) || trim($value) === '' || str_contains($value, 'CHANGE_ME')) {
+            throw new RuntimeException('Database configuration value is missing: ' . $required);
         }
     }
+    foreach (['app_url', 'app_secret', 'install_token'] as $required) {
+        $value = $loaded[$required];
+        if (!is_string($value) || trim($value) === '' || str_contains($value, 'CHANGE_ME')) {
+            throw new RuntimeException('Configuration value is incomplete: ' . $required);
+        }
+    }
+    if (strlen((string)$loaded['app_secret']) < 32 || strlen((string)$loaded['install_token']) < 32) {
+        throw new RuntimeException('app_secret and install_token must each contain at least 32 characters.');
+    }
+
+    $config = $loaded;
     return $config;
 }
 
@@ -47,10 +54,18 @@ function cms_db(): PDO
     if ($pdo instanceof PDO) {
         return $pdo;
     }
-    $config = cms_config();
-    $port = (int)($config['db_port'] ?? 3306);
-    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $config['db_host'], $port, $config['db_name']);
-    $pdo = new PDO($dsn, $config['db_user'], $config['db_password'], [
+    $database = cms_config()['database'];
+    $host = trim((string)$database['host']);
+    $port = (int)($database['port'] ?? 3306);
+    if (preg_match('/^([^:]+):(\d+)$/', $host, $matches)) {
+        $host = $matches[1];
+        $port = (int)$matches[2];
+    }
+    if ($port < 1 || $port > 65535) {
+        throw new RuntimeException('The database port must be between 1 and 65535.');
+    }
+    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $host, $port, $database['name']);
+    $pdo = new PDO($dsn, $database['user'], $database['password'], [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
@@ -125,7 +140,7 @@ function cms_admin_count(PDO $pdo): int
     }
 }
 
-function cms_require_admin(): array
+function cms_require_admin(bool $allowPasswordChange = false): array
 {
     cms_start_session();
     $admin = $_SESSION['admin'] ?? null;
@@ -142,13 +157,17 @@ function cms_require_admin(): array
         exit;
     }
     $_SESSION['last_activity'] = time();
+    if (!empty($admin['must_change_password']) && !$allowPasswordChange) {
+        header('Location: /admin/password.php?required=1');
+        exit;
+    }
     return $admin;
 }
 
 function cms_ip_hash(): string
 {
     $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-    return hash('sha256', $ip . '|' . cms_config()['setup_token']);
+    return hash_hmac('sha256', $ip, (string)cms_config()['app_secret']);
 }
 
 function cms_login_is_rate_limited(PDO $pdo): bool
@@ -276,7 +295,7 @@ function cms_store_upload(array $file): string
     if (!isset($extensions[$mime])) {
         throw new RuntimeException('Only JPG, PNG and WebP images are allowed.');
     }
-    $directory = dirname(__DIR__) . '/uploads';
+    $directory = dirname(__DIR__, 2) . '/uploads';
     if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
         throw new RuntimeException('The uploads directory could not be created.');
     }

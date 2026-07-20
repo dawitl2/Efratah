@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/_cms/bootstrap.php';
+require_once dirname(__DIR__) . '/api/lib/bootstrap.php';
 
 cms_security_headers(true);
 cms_start_session();
