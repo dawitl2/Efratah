@@ -23,66 +23,30 @@ export const siteContent = {
     personalName: "Efrata Nabiyu",
     domain: "https://efratah.et",
     statement: "Ethiopia, through my eyes.",
-    supporting:
-      "Culture, places and people—told through Efratah’s evolving journey.",
+    supporting: "Culture, places and people—told through my journey.",
   },
   navigation: [
     { label: "Home", href: "/" },
     { label: "Story", href: "/story" },
     { label: "Journey", href: "/journey" },
     { label: "Collaborate", href: "/collaborate" },
-    { label: "Contact", href: "/contact" },
   ] satisfies NavItem[],
   biography: {
-    intro:
-      "Efratah is an emerging Ethiopian creator and cultural storyteller interested in the places, people and everyday details that hold a country’s memory.",
-    purpose:
-      "Her work is moving toward a presenting and editorial practice that makes room for beauty, context and curiosity—without flattening Ethiopia into a postcard.",
-    direction:
-      "With a growing interest in management, communication and creative production, she is shaping a path where cultural storytelling and professional collaboration can meet.",
+    intro: "I’m an Ethiopian creator, cultural storyteller and Business Management graduate with a curious eye for the places and people that shape us.",
+    purpose: "I want my work to make room for beauty, context and curiosity—without flattening Ethiopia into a postcard.",
+    direction: "I’m building a path where cultural storytelling, presenting and thoughtful creative partnerships can meet.",
   },
   partnerships: [
-    {
-      title: "Brand storytelling",
-      text: "Human-led campaign concepts, on-camera stories, short-form films and editorial social content.",
-      formats: "Campaign film · Reels · Photo essays · Hosted stories",
-    },
-    {
-      title: "Tourism & hospitality",
-      text: "Destination narratives that connect landscape, local knowledge, service and a sense of place.",
-      formats: "Travel diaries · Property stories · Destination features",
-    },
-    {
-      title: "Fashion & beauty",
-      text: "Image-led collaborations grounded in personality, Ethiopian context and considered art direction.",
-      formats: "Editorial shoots · Product stories · On-camera content",
-    },
-    {
-      title: "Events & presenting",
-      text: "Warm, prepared on-camera or in-person hosting for cultural, lifestyle and community moments.",
-      formats: "Event hosting · Interviews · Branded segments",
-    },
-    {
-      title: "Cultural campaigns",
-      text: "Purposeful stories for institutions and organizations working across heritage, tourism and public culture.",
-      formats: "Awareness films · Field stories · Cultural features",
-    },
-    {
-      title: "Creative collaborations",
-      text: "A flexible space for photographers, filmmakers, stylists and writers to build something original together.",
-      formats: "Portraits · Editorials · Experimental short films",
-    },
-  ],
-  contactReasons: [
-    "Brand partnership",
-    "Press or media",
-    "Event invitation",
-    "Photography or creative collaboration",
-    "General message",
+    { title: "Brand stories", text: "Warm, human campaigns made for film, photography and social media." },
+    { title: "Travel & hospitality", text: "Destination stories that connect landscape, culture and experience." },
+    { title: "Fashion & beauty", text: "Editorial collaborations grounded in personality and Ethiopian context." },
+    { title: "Hosting & culture", text: "Presenting, interviews and cultural campaigns made with care." },
   ],
   contact: {
     whatsappNumber: "",
-    note: "A public email and approved social profiles will be added after confirmation.",
+    instagram: "https://www.instagram.com/_efrata/",
+    tiktok: "https://www.tiktok.com/@_efrata",
+    note: "The social handle was supplied for this project. A direct WhatsApp number can be connected once confirmed.",
   },
 };
 
@@ -94,12 +58,9 @@ export const journeyChapters: JourneyChapter[] = [
     region: "Gamo Zone · South Ethiopia",
     eyebrow: "Springs, forest, two lakes",
     title: "Where water shapes the city",
-    summary:
-      "Arba Minch sits beside the landscapes of Nech Sar National Park, between the worlds of Lakes Abaya and Chamo. Its name is tied to the springs that feed a lush groundwater forest.",
-    context:
-      "The chapter moves from a wide view across green ridges into the shade of tangled forest, where water runs over dark stone. Nearby, Lake Chamo, Lake Abaya, the Forty Springs and Nech Sar make the region one of southern Ethiopia’s most layered natural destinations.",
-    reflection:
-      "In these photographs, scale changes quickly: a mountain becomes a canopy, and a landscape becomes the sound of a small stream. The story is not only the view—it is the feeling of entering it.",
+    summary: "In Arba Minch, green ridges, groundwater forest and the worlds of Lakes Abaya and Chamo meet.",
+    context: "I moved from the wide landscape into the shade of tangled forest, where water runs over dark stone. The Forty Springs and nearby Nech Sar make this one of southern Ethiopia’s most layered natural destinations.",
+    reflection: "The scale changes quickly here: a mountain becomes a canopy, and a landscape becomes the sound of a small stream. I wanted to remember both.",
     cover: "/images/arba-minch-1.webp",
     images: [
       { src: "/images/arba-minch-1.webp", alt: "Green mountain and forest viewed from a terrace near Arba Minch" },
@@ -117,12 +78,9 @@ export const journeyChapters: JourneyChapter[] = [
     region: "Mount Entoto · Addis Ababa",
     eyebrow: "Faith, memory, highland air",
     title: "Above the city, history gathers",
-    summary:
-      "Entoto Maryam is an octagonal Ethiopian Orthodox church on Mount Entoto, associated with Emperor Menelik II and Empress Taytu and with the early history of Addis Ababa.",
-    context:
-      "The church’s stone walls, painted timber and patterned crosses make it immediately recognizable. A nearby museum preserves objects connected with the royal household, while the mountain setting opens wide views over the capital.",
-    reflection:
-      "This chapter holds heritage and ordinary joy in the same frame: architecture, a bright dress, a decorated horse and a pause in the highland light.",
+    summary: "Entoto Maryam brings faith, royal history and the highland light of Addis Ababa into one place.",
+    context: "The octagonal church is associated with Emperor Menelik II and Empress Taytu. Its stone walls, painted timber and patterned details stand beside a museum preserving objects connected with the royal household.",
+    reflection: "I found heritage and ordinary joy in the same afternoon: architecture, a bright dress, a decorated horse and a pause above the city.",
     cover: "/images/entoto-1.webp",
     images: [
       { src: "/images/entoto-1.webp", alt: "The octagonal stone and painted timber exterior of Entoto Maryam Church" },
@@ -139,12 +97,9 @@ export const journeyChapters: JourneyChapter[] = [
     region: "Oromia · Between Ambo and Woliso",
     eyebrow: "Caldera, farms, island monastery",
     title: "A lake held inside a volcano",
-    summary:
-      "Mount Wanchi is an extinct volcano rising to 3,386 metres. Inside its cultivated caldera lies a crater lake, highland forest and the island monastery of Wenchi Chirkos.",
-    context:
-      "Walking, horseback routes and small boats connect visitors to the lake and surrounding communities. The landscape is both dramatic and lived-in: crater walls, farms, woodland, water and sacred history share one horizon.",
-    reflection:
-      "The photographs linger at the rim, where the lake seems close enough to touch. It is a chapter about perspective—looking outward, then noticing how many lives and stories fit inside one view.",
+    summary: "Inside Mount Wanchi’s cultivated caldera, a crater lake, highland forest and island monastery share one horizon.",
+    context: "Walking paths, horseback routes and small boats connect visitors with the lake and surrounding communities. The landscape feels dramatic and lived-in at once—crater walls, farms, woodland, water and sacred history together.",
+    reflection: "I kept returning to the rim, where the lake seems close enough to touch. It made me wonder how many lives and stories can fit inside a single view.",
     cover: "/images/wenchi-1.webp",
     images: [
       { src: "/images/wenchi-1.webp", alt: "Panoramic view of Wenchi Crater Lake from a glass lookout" },

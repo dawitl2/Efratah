@@ -9,11 +9,11 @@ const cormorant = Cormorant_Garamond({ variable: "--font-serif", subsets: ["lati
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://efratah.et"),
-  title: { default: "EFRATAH — Ethiopia, through her eyes", template: "%s — EFRATAH" },
-  description: "Efratah documents Ethiopian culture, places and people through an emerging creative and presenting journey.",
+  title: { default: "EFRATAH — Ethiopia, through my eyes", template: "%s — EFRATAH" },
+  description: "I document Ethiopian culture, places and people through an evolving creative journey.",
   alternates: { canonical: "/" },
-  openGraph: { title: "EFRATAH — Ethiopia, through her eyes", description: "Culture, places and people—told through Efratah’s evolving journey.", url: "https://efratah.et", siteName: "EFRATAH", locale: "en_ET", type: "website" },
-  twitter: { card: "summary", title: "EFRATAH", description: "Ethiopia, through her eyes." },
+  openGraph: { title: "EFRATAH — Ethiopia, through my eyes", description: "Culture, places and people—told through my journey.", url: "https://efratah.et", siteName: "EFRATAH", locale: "en_ET", type: "website" },
+  twitter: { card: "summary", title: "EFRATAH", description: "Ethiopia, through my eyes." },
   icons: { icon: "/favicon.png", shortcut: "/favicon.png" },
 };
 
