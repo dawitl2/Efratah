@@ -145,33 +145,45 @@ $content = $loggedIn && isset($pdo) && $pdo instanceof PDO ? cms_content($pdo) :
   </main>
 <?php else: ?>
   <header class="dashboard-header">
-    <div><p class="eyebrow">EFRATAH CMS</p><h1>Website content</h1></div>
-    <nav>
-      <a href="/" target="_blank" rel="noreferrer">View website ↗</a>
-      <a href="/admin/account.php">Account</a>
-      <form action="/admin/logout.php" method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><button type="submit">Sign out</button></form>
+    <div class="dashboard-brand">
+      <span class="brand-mark" aria-hidden="true">E</span>
+      <div><p class="eyebrow">EFRATAH CMS</p><h1>Content manager</h1></div>
+    </div>
+    <nav aria-label="Account actions">
+      <a class="header-action" href="/" target="_blank" rel="noreferrer">View website <span aria-hidden="true">↗</span></a>
+      <a class="header-action" href="/admin/account.php">Account</a>
+      <form action="/admin/logout.php" method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><button class="header-action sign-out-action" type="submit">Sign out</button></form>
     </nav>
   </header>
   <main class="dashboard-shell">
     <aside class="dashboard-sidebar">
-      <div class="sidebar-account">Signed in as <strong><?= cms_escape((string)$_SESSION['admin']['username']) ?></strong></div>
+      <div class="sidebar-account">
+        <span class="account-avatar" aria-hidden="true"><?= cms_escape(strtoupper(substr((string)$_SESSION['admin']['username'], 0, 1))) ?></span>
+        <span><small>Signed in as</small><strong><?= cms_escape((string)$_SESSION['admin']['username']) ?></strong></span>
+      </div>
+      <p class="navigation-label">Website sections</p>
       <nav class="section-navigation" aria-label="Website sections">
         <?php foreach ($editableSections as $sectionKey => $sectionLabel): ?>
-          <a href="/admin/?section=<?= rawurlencode($sectionKey) ?>" <?= $sectionKey === $activeSection ? 'class="active" aria-current="page"' : '' ?>><?= cms_escape($sectionLabel) ?></a>
+          <a href="/admin/?section=<?= rawurlencode($sectionKey) ?>" <?= $sectionKey === $activeSection ? 'class="active" aria-current="page"' : '' ?>><span class="nav-marker" aria-hidden="true"></span><span><?= cms_escape($sectionLabel) ?></span></a>
         <?php endforeach; ?>
       </nav>
       <div class="sidebar-note">
-        <strong>Protected settings</strong>
+        <span class="lock-mark" aria-hidden="true">✓</span>
+        <div><strong>Protected settings</strong>
         <p>The footer and page addresses are locked so they cannot be changed accidentally.</p>
+        </div>
       </div>
     </aside>
     <section class="editor-panel">
       <?php if ($notice): ?><div class="alert success" role="status"><?= cms_escape($notice) ?></div><?php endif; ?>
       <?php if ($error): ?><div class="alert error" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
       <div class="editor-section-heading">
-        <p class="eyebrow">Editing</p>
-        <h2><?= cms_escape($editableSections[$activeSection]) ?></h2>
-        <p>Edit this section, preview its current images, then save before opening another section.</p>
+        <div>
+          <p class="eyebrow">Editing section</p>
+          <h2><?= cms_escape($editableSections[$activeSection]) ?></h2>
+          <p>Edit the fields below, then save before opening another section.</p>
+        </div>
+        <span class="section-status">Draft changes are local until saved</span>
       </div>
       <form method="post" enctype="multipart/form-data" action="/admin/?section=<?= rawurlencode($activeSection) ?>">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
