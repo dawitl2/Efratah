@@ -77,7 +77,7 @@ $mustChange = !empty($record['must_change_password']);
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Account · EFRATAH CMS</title>
-  <link rel="stylesheet" href="/admin/assets/admin.css?v=20260722-3">
+  <link rel="stylesheet" href="/admin/assets/admin.css?v=20260723-1">
 </head>
 <body class="auth-page">
   <main class="auth-card account-card">

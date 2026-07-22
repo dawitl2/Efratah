@@ -44,6 +44,15 @@
     image.src = source;
     if (typeof alt === "string") image.alt = alt;
   };
+  const journeyHref = (slug) => `/journey/place/?slug=${encodeURIComponent(slug || "place")}`;
+  const dynamicImage = (source, alt) => {
+    const image = document.createElement("img");
+    image.className = "cms-dynamic-image";
+    image.src = source || "";
+    image.alt = alt || "";
+    image.loading = "lazy";
+    return image;
+  };
   const splitHeading = (root, normal, emphasis) => {
     const heading = first(root);
     if (!heading) return;
@@ -168,14 +177,33 @@
     setText(".journey-hero .kicker", page.kicker);
     splitHeading(".journey-hero h1", page.heading, page.emphasis);
     setText(".journey-hero > p", page.intro);
-    (content.journeys || []).forEach((chapter, index) => {
-      const entry = `.journey-entry:nth-child(${index + 1})`;
-      setImage(`${entry} .journey-image img`, chapter.cover, chapter.cover_alt);
-      setText(`${entry} .journey-copy .kicker`, chapter.eyebrow);
-      setText(`${entry} .journey-copy h2`, chapter.name);
-      setText(`${entry} .journey-copy .region`, chapter.region);
-      setText(`${entry} .journey-copy h3`, chapter.title);
-      setText(`${entry} .journey-copy > p:not(.kicker):not(.region)`, chapter.summary);
+    const list = first(".journey-list");
+    const journeys = Array.isArray(content.journeys) ? content.journeys : [];
+    if (!list || !journeys.length) return;
+    list.replaceChildren();
+    journeys.forEach((chapter, index) => {
+      const article = document.createElement("article");
+      article.className = `journey-entry${index % 2 ? " reverse" : ""}`;
+      const imageLink = document.createElement("a");
+      imageLink.className = "journey-image";
+      imageLink.href = journeyHref(chapter.slug);
+      imageLink.setAttribute("aria-label", `Open ${chapter.name || "journey"} chapter`);
+      imageLink.append(dynamicImage(chapter.cover, chapter.cover_alt));
+      const number = document.createElement("span");
+      number.textContent = chapter.number || String(index + 1).padStart(2, "0");
+      imageLink.append(number);
+      const copy = document.createElement("div");
+      copy.className = "journey-copy";
+      const kicker = document.createElement("p"); kicker.className = "kicker"; kicker.textContent = chapter.eyebrow || "";
+      const heading = document.createElement("h2"); heading.textContent = chapter.name || "Untitled place";
+      const region = document.createElement("p"); region.className = "region"; region.textContent = chapter.region || "";
+      const title = document.createElement("h3"); title.textContent = chapter.title || "";
+      const summary = document.createElement("p"); summary.textContent = chapter.summary || "";
+      const link = document.createElement("a"); link.className = "text-link"; link.href = journeyHref(chapter.slug); link.append("Open chapter ");
+      const arrow = document.createElement("span"); arrow.textContent = "↗"; link.append(arrow);
+      copy.append(kicker, heading, region, title, summary, link);
+      article.append(imageLink, copy);
+      list.append(article);
     });
   }
 
@@ -191,6 +219,20 @@
     setText(".chapter-body h2", chapter.summary);
     setTexts(".chapter-body > div:last-child > p", [chapter.context, chapter.reflection]);
     setLink(".chapter-body .source-link", chapter.source_url, `Place facts: ${chapter.source_label || ""} ↗`);
+    const index = journeys.indexOf(chapter);
+    const previous = journeys[(index - 1 + journeys.length) % journeys.length];
+    const next = journeys[(index + 1) % journeys.length];
+    const navigation = all(".chapter-nav a");
+    if (navigation[0] && previous) {
+      const label = document.createElement("small"); label.textContent = "Previous";
+      navigation[0].href = journeyHref(previous.slug);
+      navigation[0].replaceChildren(label, document.createTextNode(`← ${previous.name || "Place"}`));
+    }
+    if (navigation[2] && next) {
+      const label = document.createElement("small"); label.textContent = "Next";
+      navigation[2].href = journeyHref(next.slug);
+      navigation[2].replaceChildren(label, document.createTextNode(`${next.name || "Place"} →`));
+    }
   }
 
   function hydrateCollaborate(content) {
@@ -213,14 +255,23 @@
   }
 
   function hydrateJourneyCards(content) {
-    (content.journeys || []).forEach((chapter, index) => {
-      const card = `.home-journey-grid > a:nth-child(${index + 1})`;
-      setImage(`${card} img`, chapter.cover, chapter.cover_alt);
-      setText(`${card} h3`, chapter.name);
+    const grid = first(".home-journey-grid");
+    const journeys = Array.isArray(content.journeys) ? content.journeys : [];
+    if (!grid || !journeys.length) return;
+    grid.replaceChildren();
+    journeys.forEach((chapter, index) => {
+      const link = document.createElement("a");
+      link.href = journeyHref(chapter.slug);
+      link.append(dynamicImage(chapter.cover, chapter.cover_alt));
+      const number = document.createElement("span"); number.textContent = chapter.number || String(index + 1).padStart(2, "0");
+      const heading = document.createElement("h3"); heading.textContent = chapter.name || "Untitled place";
+      link.append(number, heading);
+      grid.append(link);
     });
   }
 
-  fetch(apiUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+  const freshApiUrl = `${apiUrl}${apiUrl.includes("?") ? "&" : "?"}_cms=${Date.now()}`;
+  fetch(freshApiUrl, { headers: { Accept: "application/json" }, credentials: "same-origin", cache: "no-store" })
     .then((response) => response.ok ? response.json() : Promise.reject(new Error("CMS unavailable")))
     .then((content) => {
       hydrateCommon(content);
@@ -234,7 +285,10 @@
       } else if (path === "/journey") {
         hydrateJourneyIndex(content);
       } else if (path.startsWith("/journey/")) {
-        hydrateJourneyDetail(content, path.split("/").filter(Boolean).pop());
+        const slug = path === "/journey/place"
+          ? new URLSearchParams(window.location.search).get("slug")
+          : path.split("/").filter(Boolean).pop();
+        if (slug) hydrateJourneyDetail(content, slug);
       } else if (path === "/collaborate" || path === "/contact") {
         hydrateCollaborate(content);
       }

@@ -5,7 +5,8 @@ require_once __DIR__ . '/lib/bootstrap.php';
 
 cms_security_headers(false);
 header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-cache, must-revalidate');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     header('Allow: GET');
@@ -22,16 +23,12 @@ if (preg_match('#^https?://localhost(?::\d+)?$#', $origin)) {
 
 try {
     $content = cms_content(cms_db());
+    header('X-Efratah-CMS: database');
 } catch (Throwable $exception) {
     error_log('EFRATAH CMS API fallback: ' . $exception->getMessage());
     $content = default_content();
+    header('X-Efratah-CMS: fallback');
 }
 
 $json = json_encode($content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-$etag = '"' . hash('sha256', $json) . '"';
-header('ETag: ' . $etag);
-if (trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
-    http_response_code(304);
-    exit;
-}
 echo $json;

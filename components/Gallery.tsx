@@ -17,15 +17,17 @@ export function Gallery({ images, place }: { images: JourneyImage[]; place: stri
 
   useEffect(() => {
     const path = window.location.pathname.replace(/\/+$/, "");
-    const slug = path.split("/").filter(Boolean).pop();
+    const slug = path === "/journey/place"
+      ? new URLSearchParams(window.location.search).get("slug")
+      : path.split("/").filter(Boolean).pop();
     const apiUrl = window.location.hostname === "localhost" && window.location.port === "3000"
       ? "http://localhost:8080/api/content.php"
       : "/api/content.php";
-    fetch(apiUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+    fetch(`${apiUrl}?_cms=${Date.now()}`, { headers: { Accept: "application/json" }, credentials: "same-origin", cache: "no-store" })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("CMS unavailable")))
       .then((content) => {
         const chapter = Array.isArray(content.journeys) ? content.journeys.find((item: { slug?: string }) => item.slug === slug) : null;
-        if (chapter && Array.isArray(chapter.images) && chapter.images.length === images.length) setDisplayImages(chapter.images);
+        if (chapter && Array.isArray(chapter.images) && chapter.images.length > 0) setDisplayImages(chapter.images.slice(0, 5));
       })
       .catch(() => undefined);
   }, [images.length]);

@@ -59,7 +59,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Recover account · EFRATAH CMS</title>
-  <link rel="stylesheet" href="/admin/assets/admin.css?v=20260722-3">
+  <link rel="stylesheet" href="/admin/assets/admin.css?v=20260723-1">
 </head>
 <body class="auth-page">
   <main class="auth-card account-card">

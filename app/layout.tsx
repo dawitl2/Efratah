@@ -25,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Header />
         {children}
         <Footer />
-        <script src="/cms-client.js" defer />
+        <script src="/cms-client.js?v=20260723-1" defer />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Person", name: "Efrata Nabiyu", alternateName: "EFRATAH", url: "https://efratah.et" }) }} />
       </body>
     </html>

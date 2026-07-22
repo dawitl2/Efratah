@@ -32,6 +32,7 @@ try {
         'admin\index.php',
         'admin\account.php',
         'admin\recover.php',
+        'admin\assets\admin.js',
         'admin\setup\index.html',
         'api\config.example.php',
         'api\config.php',

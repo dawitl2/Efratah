@@ -246,16 +246,39 @@ function cms_save_content(PDO $pdo, array $content, int $adminId): void
     $statement->execute([$json, $adminId]);
 }
 
-function cms_normalize_content($input, $template)
+function cms_blank_content($template)
+{
+    if (!is_array($template)) {
+        return '';
+    }
+    $blank = [];
+    foreach ($template as $key => $value) {
+        $blank[$key] = cms_blank_content($value);
+    }
+    return $blank;
+}
+
+function cms_normalize_content($input, $template, string $path = '')
 {
     if (is_array($template)) {
         if (!is_array($input)) {
             return $template;
         }
+        if (array_is_list($template) && isset($template[0]) && is_array($template[0]) && array_is_list($input)) {
+            $maximum = preg_match('/^journeys\.\d+\.images$/', $path) ? 5 : ($path === 'journeys' ? 30 : count($template));
+            $normalizedList = [];
+            foreach (array_slice($input, 0, $maximum) as $index => $item) {
+                $itemTemplate = $template[$index] ?? cms_blank_content($template[0]);
+                $itemPath = $path === '' ? (string)$index : $path . '.' . $index;
+                $normalizedList[] = cms_normalize_content($item, $itemTemplate, $itemPath);
+            }
+            return $normalizedList;
+        }
         $normalized = [];
         foreach ($template as $key => $templateValue) {
+            $itemPath = $path === '' ? (string)$key : $path . '.' . $key;
             $normalized[$key] = array_key_exists($key, $input)
-                ? cms_normalize_content($input[$key], $templateValue)
+                ? cms_normalize_content($input[$key], $templateValue, $itemPath)
                 : $templateValue;
         }
         return $normalized;
@@ -372,6 +395,23 @@ function cms_render_editor_fields(array $values, string $name = 'content', strin
         $fieldPath = $path === '' ? $keyString : $path . '.' . $keyString;
         $label = is_int($key) ? 'Item ' . ($key + 1) : cms_label($keyString);
         if (is_array($value)) {
+            if (preg_match('/^journeys\.(\d+)$/', $fieldPath, $matches)) {
+                $journeyIndex = (int)$matches[1];
+                $placeName = trim((string)($value['name'] ?? '')) ?: 'Untitled place';
+                $region = trim((string)($value['region'] ?? '')) ?: 'No region entered';
+                echo '<details class="journey-editor-item"' . ($journeyIndex === 0 ? ' open' : '') . '><summary><span class="journey-summary-number">' . str_pad((string)($journeyIndex + 1), 2, '0', STR_PAD_LEFT) . '</span><span><strong>' . cms_escape($placeName) . '</strong><small>' . cms_escape($region) . '</small></span><span class="summary-toggle" aria-hidden="true"></span></summary><div class="journey-editor-content">';
+                cms_render_editor_fields($value, $fieldName, $fieldPath, $depth + 1, $readonlyKeys);
+                echo '<div class="journey-item-actions"><button class="danger-button" type="submit" name="action" value="delete_journey:' . $journeyIndex . '" formnovalidate data-confirm="Remove this place and its gallery?">Remove place</button></div></div></details>';
+                continue;
+            }
+            if (preg_match('/^journeys\.(\d+)\.images\.(\d+)$/', $fieldPath, $matches)) {
+                $journeyIndex = (int)$matches[1];
+                $imageIndex = (int)$matches[2];
+                echo '<details class="gallery-editor-item"><summary><span>Gallery image ' . ($imageIndex + 1) . '</span><span class="summary-toggle" aria-hidden="true"></span></summary><div class="gallery-editor-content">';
+                cms_render_editor_fields($value, $fieldName, $fieldPath, $depth + 1, $readonlyKeys);
+                echo '<button class="danger-button compact" type="submit" name="action" value="delete_journey_image:' . $journeyIndex . ':' . $imageIndex . '" formnovalidate>Remove image</button></div></details>';
+                continue;
+            }
             echo '<fieldset class="editor-group depth-' . $depth . '"><legend>' . cms_escape($label) . '</legend>';
             cms_render_editor_fields($value, $fieldName, $fieldPath, $depth + 1, $readonlyKeys);
             echo '</fieldset>';
@@ -391,10 +431,20 @@ function cms_render_editor_fields(array $values, string $name = 'content', strin
             $token = 'upload_' . $uploadIndex++;
             $previewUrl = cms_image_preview_url($stringValue);
             if ($previewUrl !== null) {
-                echo '<span class="image-preview"><img src="' . cms_escape($previewUrl) . '" alt="Current ' . cms_escape($label) . ' preview" loading="lazy"><small>Current website image</small></span>';
+                echo '<span class="image-preview" role="button" tabindex="0" data-lightbox-src="' . cms_escape($previewUrl) . '" data-lightbox-alt="Current ' . cms_escape($label) . '"><img src="' . cms_escape($previewUrl) . '" alt="Current ' . cms_escape($label) . ' preview" loading="lazy"><small>Click to preview</small></span>';
             }
             echo '<span class="upload-row"><input type="file" name="asset_uploads[' . $token . ']" accept="image/jpeg,image/png,image/webp"><input type="hidden" name="upload_paths[' . $token . ']" value="' . cms_escape($fieldPath) . '"><small>Optional replacement: JPG, PNG or WebP, maximum 8 MB.</small></span>';
         }
         echo '</label>';
+    }
+    if ($path === 'journeys') {
+        echo '<div class="collection-action"><button class="secondary-button" type="submit" name="action" value="add_journey" formnovalidate><span aria-hidden="true">+</span> Add a new place</button><small>New places are added at the end of the journey list.</small></div>';
+    } elseif (preg_match('/^journeys\.(\d+)\.images$/', $path, $matches)) {
+        $journeyIndex = (int)$matches[1];
+        if (count($values) < 5) {
+            echo '<div class="collection-action compact"><button class="secondary-button" type="submit" name="action" value="add_journey_image:' . $journeyIndex . '" formnovalidate><span aria-hidden="true">+</span> Add gallery image</button><small>' . count($values) . ' of 5 image slots used.</small></div>';
+        } else {
+            echo '<p class="collection-limit">Maximum of five gallery images reached.</p>';
+        }
     }
 }
