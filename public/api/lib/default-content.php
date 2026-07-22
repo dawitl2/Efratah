@@ -213,7 +213,7 @@ function default_content(): array
             'location' => 'Addis Ababa · Ethiopia',
             'designer_label' => 'Dawit Enku ↗',
             'designer_url' => 'https://dawitenku.dev',
-            'github_url' => 'https://github.com/enkud',
+            'github_url' => 'https://github.com/dawitl2',
         ],
     ];
 }

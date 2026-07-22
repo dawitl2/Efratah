@@ -49,6 +49,7 @@ return [
     'app_url' => 'https://efratah.et',
     'app_secret' => 'REPLACE_WITH_64_RANDOM_HEX_CHARACTERS',
     'install_token' => 'REPLACE_WITH_A_DIFFERENT_64_CHARACTER_VALUE',
+    'recovery_token' => 'REPLACE_WITH_A_PRIVATE_64_CHARACTER_VALUE',
     'database' => [
         'host' => 'REPLACE_WITH_PLESK_DATABASE_HOST',
         'port' => 3306,
@@ -78,13 +79,13 @@ or:
 
 The combined host value takes precedence over the separate `port` value.
 
-Generate the two secrets by running this PowerShell command twice:
+Generate the three secrets by running this PowerShell command three times:
 
 ```powershell
 $bytes = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); -join ($bytes | ForEach-Object { $_.ToString("x2") })
 ```
 
-Never reuse a database password as either application secret. Never commit or share `api/config.php`.
+Never reuse a database password as an application secret. Never commit or share `api/config.php`.
 
 ## Build and package
 
@@ -156,7 +157,9 @@ Username: admin
 Password: admin123
 ```
 
-The installer then locks itself. Sign in at `/admin/` with the temporary account. The dashboard immediately requires a new password of at least 12 characters containing letters and numbers before any content can be edited.
+The installer then locks itself. Sign in at `/admin/` with the temporary account. The account screen immediately requires a private username and a new password of at least 12 characters containing letters and numbers before any content can be edited.
+
+If the administrator later forgets either credential, open `https://efratah.et/admin/recover.php` and use the private `recovery_token` from `api/config.php`. Recovery resets the username and password without deleting website content.
 
 ### 6. Verify
 
@@ -181,6 +184,8 @@ httpdocs/
 ├── .htaccess
 ├── admin/
 │   ├── index.php
+│   ├── account.php
+│   ├── recover.php
 │   ├── password.php
 │   ├── logout.php
 │   ├── setup/
@@ -206,5 +211,5 @@ httpdocs/
 - Admin forms use CSRF protection and secure session cookies.
 - Login attempts are rate limited.
 - Uploads accept validated JPG, PNG and WebP files only.
-- Keep a unique database password, application secret, installation token and dashboard password.
+- Keep a unique database password, application secret, installation token, recovery token and dashboard password.
 - Rotate any credential that has been pasted into chat, email, screenshots or tickets.

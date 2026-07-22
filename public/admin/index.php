@@ -9,6 +9,21 @@ cms_start_session();
 $error = '';
 $notice = (string)($_SESSION['notice'] ?? '');
 unset($_SESSION['notice']);
+$editableSections = [
+    'brand' => 'Brand',
+    'contact' => 'Contact & social',
+    'seo' => 'Search & sharing',
+    'home' => 'Home page',
+    'story' => 'My story',
+    'journey_page' => 'Journey landing',
+    'journeys' => 'Journey entries',
+    'collaborate' => 'Collaborate page',
+    'partnerships' => 'Partnership services',
+];
+$activeSection = (string)($_POST['editor_section'] ?? $_GET['section'] ?? 'home');
+if (!array_key_exists($activeSection, $editableSections)) {
+    $activeSection = 'home';
+}
 
 try {
     $pdo = cms_db();
@@ -44,7 +59,7 @@ try {
             $_SESSION['last_activity'] = time();
             $_SESSION['csrf'] = bin2hex(random_bytes(32));
             cms_audit($pdo, (int)$record['id'], 'login');
-            header('Location: ' . (!empty($record['must_change_password']) ? '/admin/password.php?required=1' : '/admin/'));
+            header('Location: ' . (!empty($record['must_change_password']) ? '/admin/account.php?required=1' : '/admin/'));
             exit;
         }
     } else {
@@ -54,11 +69,16 @@ try {
             if ((string)($_POST['action'] ?? '') !== 'save_content') {
                 throw new RuntimeException('Unknown dashboard action.');
             }
-            $submitted = $_POST['content'] ?? null;
-            if (!is_array($submitted)) {
-                throw new RuntimeException('No content was received.');
+            if (!array_key_exists($activeSection, $editableSections)) {
+                throw new RuntimeException('The requested website section is not editable.');
             }
-            $content = cms_normalize_content($submitted, default_content());
+            $submitted = $_POST['content'] ?? null;
+            if (!is_array($submitted) || !isset($submitted[$activeSection]) || !is_array($submitted[$activeSection])) {
+                throw new RuntimeException('No content was received for this section.');
+            }
+            $template = default_content();
+            $content = cms_content($pdo);
+            $content[$activeSection] = cms_normalize_content($submitted[$activeSection], $template[$activeSection]);
             $uploadPaths = $_POST['upload_paths'] ?? [];
             $files = $_FILES['asset_uploads'] ?? null;
             if (is_array($uploadPaths) && is_array($files) && isset($files['name']) && is_array($files['name'])) {
@@ -85,8 +105,8 @@ try {
             cms_save_content($pdo, $content, (int)$admin['id']);
             cms_audit($pdo, (int)$admin['id'], 'content_update');
             $pdo->commit();
-            $_SESSION['notice'] = 'Website content saved. Refresh the public site to see it.';
-            header('Location: /admin/');
+            $_SESSION['notice'] = $editableSections[$activeSection] . ' saved. Refresh the public site to see it.';
+            header('Location: /admin/?section=' . rawurlencode($activeSection));
             exit;
         }
     }
@@ -120,6 +140,7 @@ $content = $loggedIn && isset($pdo) && $pdo instanceof PDO ? cms_content($pdo) :
       <label>Username<input name="username" required autocomplete="username" autofocus></label>
       <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
       <button class="primary-button" type="submit">Sign in securely</button>
+      <a class="text-link" href="/admin/recover.php">Forgot username or password?</a>
     </form>
   </main>
 <?php else: ?>
@@ -127,24 +148,39 @@ $content = $loggedIn && isset($pdo) && $pdo instanceof PDO ? cms_content($pdo) :
     <div><p class="eyebrow">EFRATAH CMS</p><h1>Website content</h1></div>
     <nav>
       <a href="/" target="_blank" rel="noreferrer">View website ↗</a>
-      <a href="/admin/password.php">Change password</a>
+      <a href="/admin/account.php">Account</a>
       <form action="/admin/logout.php" method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><button type="submit">Sign out</button></form>
     </nav>
   </header>
   <main class="dashboard-shell">
-    <aside>
-      <p>Signed in as <strong><?= cms_escape((string)$_SESSION['admin']['username']) ?></strong></p>
-      <p>Edit text, links and images below. Route keys are intentionally locked so page addresses cannot be broken.</p>
-      <p class="save-reminder">Save once after making all changes.</p>
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-account">Signed in as <strong><?= cms_escape((string)$_SESSION['admin']['username']) ?></strong></div>
+      <nav class="section-navigation" aria-label="Website sections">
+        <?php foreach ($editableSections as $sectionKey => $sectionLabel): ?>
+          <a href="/admin/?section=<?= rawurlencode($sectionKey) ?>" <?= $sectionKey === $activeSection ? 'class="active" aria-current="page"' : '' ?>><?= cms_escape($sectionLabel) ?></a>
+        <?php endforeach; ?>
+      </nav>
+      <div class="sidebar-note">
+        <strong>Protected settings</strong>
+        <p>The footer and page addresses are locked so they cannot be changed accidentally.</p>
+      </div>
     </aside>
     <section class="editor-panel">
       <?php if ($notice): ?><div class="alert success" role="status"><?= cms_escape($notice) ?></div><?php endif; ?>
       <?php if ($error): ?><div class="alert error" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
-      <form method="post" enctype="multipart/form-data">
+      <div class="editor-section-heading">
+        <p class="eyebrow">Editing</p>
+        <h2><?= cms_escape($editableSections[$activeSection]) ?></h2>
+        <p>Edit this section, preview its current images, then save before opening another section.</p>
+      </div>
+      <form method="post" enctype="multipart/form-data" action="/admin/?section=<?= rawurlencode($activeSection) ?>">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
         <input type="hidden" name="action" value="save_content">
-        <?php cms_render_editor_fields($content); ?>
-        <div class="sticky-save"><button class="primary-button" type="submit">Save website changes</button><span>Changes appear after a public-page refresh.</span></div>
+        <input type="hidden" name="editor_section" value="<?= cms_escape($activeSection) ?>">
+        <div class="editor-section-card">
+          <?php cms_render_editor_fields($content[$activeSection], 'content[' . $activeSection . ']', $activeSection); ?>
+        </div>
+        <div class="sticky-save"><button class="primary-button" type="submit">Save <?= cms_escape($editableSections[$activeSection]) ?></button><span>Only this section will be updated.</span></div>
       </form>
     </section>
   </main>

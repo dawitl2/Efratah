@@ -30,6 +30,8 @@ try {
         'index.html',
         '.htaccess',
         'admin\index.php',
+        'admin\account.php',
+        'admin\recover.php',
         'admin\setup\index.html',
         'api\config.example.php',
         'api\config.php',

@@ -20,7 +20,7 @@ function cms_config(): array
         throw new RuntimeException('api/config.php must return a configuration array.');
     }
 
-    foreach (['app_url', 'app_secret', 'install_token', 'database'] as $required) {
+    foreach (['app_url', 'app_secret', 'install_token', 'recovery_token', 'database'] as $required) {
         if (!array_key_exists($required, $loaded)) {
             throw new RuntimeException('Configuration value is missing: ' . $required);
         }
@@ -34,14 +34,14 @@ function cms_config(): array
             throw new RuntimeException('Database configuration value is missing: ' . $required);
         }
     }
-    foreach (['app_url', 'app_secret', 'install_token'] as $required) {
+    foreach (['app_url', 'app_secret', 'install_token', 'recovery_token'] as $required) {
         $value = $loaded[$required];
         if (!is_string($value) || trim($value) === '' || str_contains($value, 'CHANGE_ME')) {
             throw new RuntimeException('Configuration value is incomplete: ' . $required);
         }
     }
-    if (strlen((string)$loaded['app_secret']) < 32 || strlen((string)$loaded['install_token']) < 32) {
-        throw new RuntimeException('app_secret and install_token must each contain at least 32 characters.');
+    if (strlen((string)$loaded['app_secret']) < 32 || strlen((string)$loaded['install_token']) < 32 || strlen((string)$loaded['recovery_token']) < 32) {
+        throw new RuntimeException('app_secret, install_token and recovery_token must each contain at least 32 characters.');
     }
 
     $config = $loaded;
@@ -179,10 +179,35 @@ function cms_login_is_rate_limited(PDO $pdo): bool
 
 function cms_record_login(PDO $pdo, string $username, bool $successful): void
 {
+    $ipHash = cms_ip_hash();
+    if ($successful) {
+        $clear = $pdo->prepare('DELETE FROM cms_login_attempts WHERE ip_hash = ? AND successful = 0');
+        $clear->execute([$ipHash]);
+    }
     $statement = $pdo->prepare('INSERT INTO cms_login_attempts (ip_hash, username, successful) VALUES (?, ?, ?)');
-    $statement->execute([cms_ip_hash(), cms_truncate($username, 80), $successful ? 1 : 0]);
+    $statement->execute([$ipHash, cms_truncate($username, 80), $successful ? 1 : 0]);
     if (random_int(1, 20) === 1) {
         $pdo->exec('DELETE FROM cms_login_attempts WHERE attempted_at < (NOW() - INTERVAL 30 DAY)');
+    }
+}
+
+function cms_validate_username(string $username): string
+{
+    $username = trim($username);
+    $length = cms_text_length($username);
+    if ($length < 3 || $length > 80) {
+        throw new RuntimeException('The username must contain between 3 and 80 characters.');
+    }
+    if (!preg_match('/^[A-Za-z0-9._-]+$/', $username)) {
+        throw new RuntimeException('Use only letters, numbers, dots, hyphens and underscores in the username.');
+    }
+    return $username;
+}
+
+function cms_validate_password(string $password): void
+{
+    if (strlen($password) < 12 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password)) {
+        throw new RuntimeException('Use at least 12 characters with both letters and numbers.');
     }
 }
 
@@ -322,6 +347,22 @@ function cms_is_image_value(string $key, string $value): bool
         || (bool)preg_match('/\.(?:jpe?g|png|webp)(?:\?.*)?$/i', $value);
 }
 
+function cms_image_preview_url(string $value): ?string
+{
+    $value = trim($value);
+    if ($value === '') {
+        return null;
+    }
+    if (str_starts_with($value, '/images/') || str_starts_with($value, '/uploads/')) {
+        return $value;
+    }
+    $appUrl = rtrim((string)cms_config()['app_url'], '/');
+    if (str_starts_with($value, $appUrl . '/images/') || str_starts_with($value, $appUrl . '/uploads/')) {
+        return $value;
+    }
+    return null;
+}
+
 function cms_render_editor_fields(array $values, string $name = 'content', string $path = '', int $depth = 0, array $readonlyKeys = ['slug']): void
 {
     static $uploadIndex = 0;
@@ -348,6 +389,10 @@ function cms_render_editor_fields(array $values, string $name = 'content', strin
         }
         if (!$readonly && cms_is_image_value($keyString, $stringValue)) {
             $token = 'upload_' . $uploadIndex++;
+            $previewUrl = cms_image_preview_url($stringValue);
+            if ($previewUrl !== null) {
+                echo '<span class="image-preview"><img src="' . cms_escape($previewUrl) . '" alt="Current ' . cms_escape($label) . ' preview" loading="lazy"><small>Current website image</small></span>';
+            }
             echo '<span class="upload-row"><input type="file" name="asset_uploads[' . $token . ']" accept="image/jpeg,image/png,image/webp"><input type="hidden" name="upload_paths[' . $token . ']" value="' . cms_escape($fieldPath) . '"><small>Optional replacement: JPG, PNG or WebP, maximum 8 MB.</small></span>';
         }
         echo '</label>';

@@ -8,6 +8,7 @@ return [
     'app_url' => 'https://efratah.et',
     'app_secret' => 'CHANGE_ME_TO_A_RANDOM_64_CHARACTER_SECRET',
     'install_token' => 'CHANGE_ME_TO_A_DIFFERENT_RANDOM_INSTALL_TOKEN',
+    'recovery_token' => 'CHANGE_ME_TO_A_PRIVATE_CREDENTIAL_RECOVERY_TOKEN',
     'database' => [
         // Use the exact values shown by Plesk under Database > Connection Info.
         // A combined value such as mysql-db01.remote:31636 is also accepted.
