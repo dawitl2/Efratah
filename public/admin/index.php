@@ -126,7 +126,7 @@ $content = $loggedIn && isset($pdo) && $pdo instanceof PDO ? cms_content($pdo) :
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $loggedIn ? 'Dashboard' : 'Sign in' ?> · EFRATAH CMS</title>
-  <link rel="stylesheet" href="/admin/assets/admin.css">
+  <link rel="stylesheet" href="/admin/assets/admin.css?v=20260722-3">
 </head>
 <body class="<?= $loggedIn ? 'dashboard-page' : 'auth-page' ?>">
 <?php if (!$loggedIn): ?>
