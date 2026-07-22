@@ -11,8 +11,8 @@ function default_content(): array
             'statement' => 'Ethiopia, through my eyes.',
         ],
         'contact' => [
-            'instagram' => 'https://www.instagram.com/_efrata/',
-            'tiktok' => 'https://www.tiktok.com/@_efrata',
+            'instagram' => 'https://www.instagram.com/_efratah/',
+            'tiktok' => 'https://www.tiktok.com/@efraalop',
             'whatsapp' => '',
             'email' => '',
         ],

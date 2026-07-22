@@ -1,17 +1,30 @@
+param([switch]$SkipBuild)
+
 $ErrorActionPreference = 'Stop'
 
 $projectPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $outPath = Join-Path $projectPath 'out'
 $distPath = Join-Path $projectPath 'dist'
 $zipPath = Join-Path $distPath 'efratah-plesk.zip'
+$configPath = Join-Path $projectPath 'public\api\config.php'
 
 Push-Location $projectPath
 try {
-    & npm.cmd run lint
-    if ($LASTEXITCODE -ne 0) { throw 'Lint failed.' }
+    if (-not (Test-Path -LiteralPath $configPath)) {
+        throw 'Production config is missing: public\api\config.php'
+    }
+    $configText = Get-Content -LiteralPath $configPath -Raw
+    if ($configText -match 'CHANGE_ME') {
+        throw 'Production config still contains CHANGE_ME placeholders.'
+    }
 
-    & npm.cmd run build
-    if ($LASTEXITCODE -ne 0) { throw 'Production build failed.' }
+    if (-not $SkipBuild) {
+        & npm.cmd run lint
+        if ($LASTEXITCODE -ne 0) { throw 'Lint failed.' }
+
+        & npm.cmd run build
+        if ($LASTEXITCODE -ne 0) { throw 'Production build failed.' }
+    }
 
     $required = @(
         'index.html',
@@ -19,6 +32,7 @@ try {
         'admin\index.php',
         'admin\setup\index.html',
         'api\config.example.php',
+        'api\config.php',
         'api\content.php',
         'api\install.php',
         'api\lib\bootstrap.php',

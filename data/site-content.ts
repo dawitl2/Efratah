@@ -44,8 +44,8 @@ export const siteContent = {
   ],
   contact: {
     whatsappNumber: "",
-    instagram: "https://www.instagram.com/_efrata/",
-    tiktok: "https://www.tiktok.com/@_efrata",
+    instagram: "https://www.instagram.com/_efratah/",
+    tiktok: "https://www.tiktok.com/@efraalop",
     note: "The social handle was supplied for this project. A direct WhatsApp number can be connected once confirmed.",
   },
 };

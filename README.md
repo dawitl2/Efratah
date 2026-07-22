@@ -10,7 +10,7 @@ EFRATAH is a statically exported Next.js website with a small PHP/MySQL content 
 
 ## Local frontend
 
-Requirements: Node.js 20.9 or newer.
+Requirements: Node.js 22.13 or newer.
 
 ```powershell
 npm install
@@ -94,13 +94,13 @@ Run:
 npm run release:plesk
 ```
 
-This performs linting, builds the static export, verifies the required PHP files, and creates:
+This performs linting, builds the static export, verifies the required PHP files and the ignored production `api/config.php`, and creates:
 
 ```text
 dist/efratah-plesk.zip
 ```
 
-The ZIP contains the contents of `out/` at its top level. `index.html` is not wrapped inside an extra `out` directory.
+The ZIP contains the contents of `out/` at its top level. `index.html` is not wrapped inside an extra `out` directory. When a valid local `public/api/config.php` exists, it is included in the ZIP but remains excluded from Git.
 
 ## Clean Plesk installation
 
@@ -108,17 +108,15 @@ The ZIP contains the contents of `out/` at its top level. `index.html` is not wr
 
 Download a backup of the current `httpdocs` and any database content that matters. Never delete `logs` or `error_docs` from the domain home directory.
 
-### 2. Create the database
+### 2. Verify the existing database
 
 In Plesk:
 
 1. Open **Databases**.
-2. Select **Add Database**.
-3. Create the EFRATAH database.
-4. Create a dedicated database user with a generated password.
-5. Assign **Read and Write** access.
-6. Record the exact database name, username, password, host, and port.
-7. Open **Connection Info** and copy the values exactly.
+2. Open the existing EFRATAH database.
+3. Confirm the database user is attached to that database.
+4. Assign **Read and Write** access, including permission to create tables.
+5. Open **Connection Info** and compare the exact database name, username, host and port with `api/config.php` before building.
 
 Do not import `schema.sql`. The installer creates the tables.
 
@@ -135,14 +133,11 @@ If phpMyAdmin reports `Plugin 'mysql_native_password' is not loaded` immediately
 7. Enable **Show hidden files** and confirm `.htaccess` files were extracted.
 8. Delete the uploaded ZIP after successful extraction.
 
-### 4. Create `api/config.php`
+### 4. Confirm `api/config.php`
 
-1. Open `httpdocs/api`.
-2. Copy `config.example.php`.
-3. Name the copy `config.php`.
-4. Edit `config.php`.
-5. Enter the new database and secret values.
-6. Save.
+The prepared ZIP already contains `httpdocs/api/config.php`. Open it in Plesk and confirm it exists. Do not replace it with `config.example.php`.
+
+If the exact Plesk database name, host or port differs from the prepared values, edit only those corresponding values in `config.php`, then save.
 
 Do not rename or edit `config.example.php`; retain it as a reference. The real configuration is `config.php`.
 
