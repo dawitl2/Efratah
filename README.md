@@ -1,112 +1,34 @@
 # EFRATAH
 
-EFRATAH is a statically exported Next.js website with a small PHP/MySQL content dashboard. It is designed for Ethio telecom Linux hosting and follows the same deployment model as Amha Tours:
+EFRATAH is a personal-brand website created as a freelance project for an Ethiopian creative storyteller. It gives her a thoughtful space to share her art, travels, cultural experiences, personal journey, and creative work.
 
-- Next.js builds locally into `out/`.
-- Everything inside `out/` is uploaded directly into Plesk `httpdocs`.
-- PHP runs only the CMS and JSON API.
-- The server configuration is `httpdocs/api/config.php`.
-- The one-time installer is `https://efratah.et/admin/setup/`.
+The design brings together strong photography, warm editorial styling, and a clear personal voice. Every page was shaped to feel expressive, modern, and closely connected to Ethiopia.
 
-## Local CMS
+## Visit the Website
 
-The CMS requires MySQL and PHP with PDO MySQL enabled.
+[Explore EFRATAH](https://efratah.et/)
 
-1. Create an empty MySQL database and a read/write database user.
-2. Copy `public/api/config.example.php` to `public/api/config.php`.
-3. Replace every `CHANGE_ME` value.
-4. Run PHP from the `public` directory:
+## About the Project
 
-Use the exact host and port from Plesk **Connection Info**. The code accepts either of these formats:
+The website introduces Efratah, shares the story behind her creative path, documents meaningful places she visits, and makes it easy for brands and creative partners to connect with her.
 
-```php
-'host' => 'mysql-db01.remote',
-'port' => 31636,
-```
+It also includes a private content dashboard so the website can continue growing with new stories, destinations, photographs, and collaborations.
 
-or:
+## Tools Used
 
-```php
-'host' => 'mysql-db01.remote:31636',
-'port' => 3306,
-```
+- **Next.js** — used to create a fast, smooth, and responsive public website.
+- **PHP** — used to power the private content dashboard.
+- **MySQL** — used to securely store website content and administrator information.
+- **CSS** — used to create the visual identity, editorial layouts, animations, and mobile experience.
+- **Plesk and Ethio telecom hosting** — used to publish and manage the live Ethiopian domain.
 
-The combined host value takes precedence over the separate `port` value.
+## Project Focus
 
-Generate the three secrets by running this PowerShell command three times:
+- Personal branding
+- Ethiopian culture and travel
+- Visual storytelling
+- Photography galleries
+- Mobile-friendly design
+- Creative collaboration
 
-```powershell
-$bytes = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); -join ($bytes | ForEach-Object { $_.ToString("x2") })
-```
-
-Never reuse a database password as an application secret. Never commit or share `api/config.php`.
-
-## Build and package
-
-Run:
-
-```powershell
-npm run release:plesk
-```
-
-This performs linting, builds the static export, verifies the required PHP files and the ignored production `api/config.php`, and creates:
-
-```text
-dist/efratah-plesk.zip
-```
-
-The ZIP contains the contents of `out/` at its top level. `index.html` is not wrapped inside an extra `out` directory. When a valid local `public/api/config.php` exists, it is included in the ZIP but remains excluded from Git.
-
-## Clean Plesk installation
-
-### 1. Back up first
-
-Download a backup of the current `httpdocs` and any database content that matters. Never delete `logs` or `error_docs` from the domain home directory.
-
-### 2. Verify the existing database
-
-In Plesk:
-
-1. Open **Databases**.
-2. Open the existing EFRATAH database.
-3. Confirm the database user is attached to that database.
-4. Assign **Read and Write** access, including permission to create tables.
-5. Open **Connection Info** and compare the exact database name, username, host and port with `api/config.php` before building.
-
-Do not import `schema.sql`. The installer creates the tables.
-
-If phpMyAdmin reports `Plugin 'mysql_native_password' is not loaded` immediately after the new user is created, stop. That account was provisioned incorrectly by the hosting server and the host must migrate it to `caching_sha2_password`. Rebuilding the website cannot repair a rejected MySQL account.
-
-### 3. Clear and upload `httpdocs`
-
-1. Open **Files > httpdocs**.
-2. After confirming the backup exists, remove the old contents of `httpdocs`.
-3. Upload `dist/efratah-plesk.zip` into `httpdocs`.
-4. Select the archive and choose **Archive > Extract Files**.
-5. Confirm `httpdocs/index.html` exists directly at that path.
-6. Confirm `httpdocs/admin`, `httpdocs/api`, `httpdocs/images`, `httpdocs/uploads`, and `httpdocs/_next` exist.
-7. Enable **Show hidden files** and confirm `.htaccess` files were extracted.
-8. Delete the uploaded ZIP after successful extraction.
-
-
-Open:
-
-```text
-https://efratah.et/admin/setup/
-```
-
-Enter the `install_token` from `api/config.php`. The installer creates the tables, initial content, and this temporary dashboard account:
-
-```text
-Username: admin
-Password: admin123
-```
-
-The installer then locks itself. Sign in at `/admin/` with the temporary account. The account screen immediately requires a private username and a new password of at least 12 characters containing letters and numbers before any content can be edited.
-
-If the administrator later forgets either credential, open `https://efratah.et/admin/recover.php` and use the private `recovery_token` from `api/config.php`. Recovery resets the username and password without deleting website content.
-
-The API should return JSON. The admin page should accept the dashboard credentials. The setup page should report that setup is locked.
-
-Upload one test image and save one harmless text change. Refresh the public page to confirm the CMS update appears.
-
+Designed and developed by [Dawit Enku](https://dawitenku.dev/).
